@@ -1,6 +1,12 @@
 # The Kiibohd Configurator v 2026
 
-Updating this package to run on a MacBook with MacOS 27
+Updating this package to run on a MacBook with MacOS 27 for the WhiteFox/K-Type/Kira
+
+
+
+
+
+
 
 Client Side Configuration & Flashing Software for Kiibohd compatible keyboards.
 

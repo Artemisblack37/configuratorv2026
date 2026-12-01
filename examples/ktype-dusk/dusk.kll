@@ -1,0 +1,34 @@
+# Dusk lighting for K-Type: dim navy keys, pink flash on key press, navy->purple->pink->amber edge ombre.
+# NOTE: do not add pfunc:interp to dusk_base. With individually listed pixels it fills the pixels between
+# each entry with blends and wipes out the per-pixel colors.
+Name = Dusk Lighting;
+Version = 0.2;
+Author = "local build";
+KLL = 0.5.7.11;
+Date = 2026-12-01;
+
+# Pixels: 1-87 are keys, 88-119 are the edge ring.
+#   top edge 105-115 (corners 104 left, 116 right)   bottom edge 89-99 (corners 100 left, 88 right)
+#   left side 103 (upper) .. 101 (lower)             right side 117 (upper) .. 119 (lower)
+
+A[dusk_base] <= start, replace:clear;
+A[dusk_base, 1] <=
+	P[1-87](4,8,28),
+	P[105-115](0,0,75),
+	P[104,116](25,0,88),
+	P[103,117](50,0,100),
+	P[102,118](120,0,60),
+	P[101,119](120,16,30),
+	P[88-100](120,32,0);
+
+A[dusk_press] <= framedelay:2, framestretch, loops:1, replace:stack;
+A[dusk_press, 1] <= P[r:i,c:i](255,90,160);
+A[dusk_press, 2] <= P[r:i,c:i](255,90,160);
+A[dusk_press, 3] <= P[r:i,c:i](180,65,120);
+A[dusk_press, 4] <= P[r:i,c:i](104,41,81);
+A[dusk_press, 5] <= P[r:i,c:i](54,24,54);
+A[dusk_press, 6] <= P[r:i,c:i](29,16,41);
+A[dusk_press, 7] <= P[r:i,c:i](14,11,33);
+A[dusk_press, 8] <= P[r:i,c:i](4,8,28);
+
+S[0x00-0x5F] :+ A[dusk_press](start);

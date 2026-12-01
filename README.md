@@ -1,4 +1,6 @@
-# The Kiibohd Configurator
+# The Kiibohd Configurator v 2026
+
+Updating this package to run on a MacBook with MacOS 27
 
 Client Side Configuration & Flashing Software for Kiibohd compatible keyboards.
 

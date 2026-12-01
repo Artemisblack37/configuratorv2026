@@ -1,7 +1,7 @@
 import path from 'path';
-import electron from 'electron';
+import * as remote from '@electron/remote';
 
-const dataDir = electron.remote.app.getPath('userData');
+const dataDir = remote.app.getPath('userData');
 const firmwareCacheDir = path.join(dataDir, 'firmware-cache');
 const utilsDir = path.join(dataDir, 'utils');
 

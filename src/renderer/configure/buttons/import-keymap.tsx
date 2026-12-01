@@ -32,8 +32,8 @@ export default function ImportKeymapButton(props: ImportKeymapButtonProps) {
   }
 
   const actions = [
-    <Snackbar key={'snackbar'} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }} open={!!toast}>
-      {toast}
+    <Snackbar key={"snackbar"} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }} open={!!toast}>
+      {toast ?? undefined}
     </Snackbar>,
     <Button
       key={'import'}

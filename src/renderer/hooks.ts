@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { ipcRenderer as ipc, remote } from 'electron';
+import { ipcRenderer as ipc } from 'electron';
+import * as remote from '@electron/remote';
 import { AttachedKeyboard } from '../common/device/types';
 
 export function useConnectedKeyboards(): AttachedKeyboard[] {

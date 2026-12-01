@@ -58,7 +58,7 @@ export default function LayoutHistoryButton(props: LayoutHistoryButtonProps) {
     day: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
-  };
+  } as const;
 
   return (
     <div>

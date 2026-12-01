@@ -1,4 +1,7 @@
 import { app, BrowserWindow, ipcMain as ipc } from 'electron';
+import * as remoteMain from '@electron/remote/main';
+
+remoteMain.initialize();
 import * as path from 'path';
 import { format as formatUrl } from 'url';
 import * as usb from './usb';
@@ -22,8 +25,10 @@ function createMainWindow(): BrowserWindow {
     webPreferences: {
       webSecurity: false,
       nodeIntegration: true,
+      contextIsolation: false,
     },
   });
+  remoteMain.enable(window.webContents);
 
   if (isDevelopment) {
     window.webContents.openDevTools();

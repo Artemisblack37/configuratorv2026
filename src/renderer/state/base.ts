@@ -4,11 +4,13 @@ import { _currentState, updateNewerVersionAvail } from './settings';
 import { updatePanel, Panels, reset as resetCoreState, popupSimpleToast, toggleLoading } from './core';
 import { reset as resetConfigureState } from './configure';
 import _ from 'lodash';
+import log from 'loglevel';
 import fs from 'fs';
+import path from 'path';
 import Bluebird from 'bluebird';
 import urljoin from 'url-join';
 import compareVersions from 'compare-versions';
-import electron from 'electron';
+import * as remote from '@electron/remote';
 import { FirmwareVersions, PersistedConfig } from '../../common/config';
 import { AvailableLocales } from '../../common/keys';
 import { Keyboard } from '../../common/device/types';
@@ -30,9 +32,17 @@ export async function loadRemoteConfig(
 ) {
   try {
     const defLayout = keyboard.layouts[variant][0];
-    const uri = urljoin(baseUri || _currentState('uri'), 'layouts', `${keyboard.names[0]}-${layout || defLayout}.json`);
+    const file = `${keyboard.names[0]}-${layout || defLayout}.json`;
     toggleLoading();
-    const config: PersistedConfig = await fetch(uri).then((resp) => resp.json());
+    let config: PersistedConfig;
+    const bundled = path.join(__static, 'layouts', file);
+    if (!baseUri && fs.existsSync(bundled)) {
+      // The hosted layout server (vash.input.club) is gone; layouts ship with the app.
+      config = JSON.parse(fs.readFileSync(bundled, 'utf8'));
+    } else {
+      const uri = urljoin(baseUri || _currentState('uri'), 'layouts', file);
+      config = await fetch(uri).then((resp) => resp.json());
+    }
     updateConfig(config, locale || _currentState('locale'));
     toggleLoading();
   } catch (e) {
@@ -65,6 +75,8 @@ export async function loadDefaultConfig(keyboard: Keyboard, variant: string) {
   return loadRemoteConfig(keyboard, variant);
 }
 
+const ENABLE_UPDATE_CHECK = false;
+
 type VersionDetails = {
   version: string;
   url: string;
@@ -78,6 +90,10 @@ type GithubReleaseResponse = {
 };
 
 export async function checkVersion(): Promise<Optional<VersionDetails>> {
+  // Update check disabled: this fork publishes no releases and must not pull from upstream.
+  if (!ENABLE_UPDATE_CHECK) {
+    return;
+  }
   const now = Date.now();
   const lastCheck = _currentState('lastVersionCheck');
   if (now - lastCheck < 86400000) {
@@ -93,7 +109,7 @@ export async function checkVersion(): Promise<Optional<VersionDetails>> {
     },
   }).then((r) => r.json());
 
-  const version = electron.remote.app.getVersion();
+  const version = remote.app.getVersion();
   const latest = response.tag_name;
   const newerAvail = compareVersions(latest, version) > 0;
   updateNewerVersionAvail(newerAvail);
@@ -107,7 +123,16 @@ export async function checkVersion(): Promise<Optional<VersionDetails>> {
   return;
 }
 
-export async function checkFirmwareVersions(): Promise<FirmwareVersions> {
+export async function checkFirmwareVersions(): Promise<FirmwareVersions | undefined> {
+  try {
+    return await fetchFirmwareVersions();
+  } catch (e) {
+    log.warn('Firmware version server unreachable', e);
+    return undefined;
+  }
+}
+
+async function fetchFirmwareVersions(): Promise<FirmwareVersions> {
   const baseUri = _currentState('uri');
 
   const uri = urljoin(baseUri, 'versions');

@@ -22,7 +22,7 @@ const info: Info = {
   version: '0.9',
   uris: {
     win32: 'http://dfu-util.sourceforge.net/releases/dfu-util-0.9-win64.zip',
-    darwin: 'https://github.com/kiibohd/dfu-util/releases/download/v0.9-kiibohd/dfu-util-v0.9-kiibohd.zip',
+    // macOS: no auto-download (the old prebuilt binary is x86-only and unverified). Install dfu-util via Homebrew.
   },
 };
 
@@ -37,6 +37,17 @@ export async function findDfuPath(): Promise<string> {
     return localpath;
   } catch {
     // Just swallow
+  }
+
+  // GUI apps on macOS don't inherit the shell PATH, so check the usual Homebrew/MacPorts locations
+  for (const dir of ['/opt/homebrew/bin', '/usr/local/bin', '/opt/local/bin']) {
+    const candidate = path.join(dir, name);
+    try {
+      await fs.promises.access(candidate, fs.constants.X_OK);
+      return candidate;
+    } catch {
+      // Just swallow
+    }
   }
 
   try {
@@ -77,7 +88,7 @@ export async function checkVersion(): Promise<Optional<string>> {
       if (file.dir) {
         return;
       }
-      const data = await contents.file(filepath).async('nodebuffer');
+      const data = await contents.file(filepath)!.async('nodebuffer');
       const filename = path.parse(filepath).base;
       const outpath = path.join(dir, filename);
       await writeFile(outpath, data);

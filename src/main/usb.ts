@@ -3,11 +3,13 @@ import EventEmitter from 'events';
 import log from 'loglevel';
 import * as UsbNode from 'usb';
 
-interface PromisifiedDevice extends UsbNode.Device {
-  getStringDescriptorAsync(id: number): Promise<string | undefined>;
-}
+const nodeUsb = UsbNode.usb;
 
-const usb = Bluebird.promisifyAll(UsbNode);
+function getStringDescriptor(device: UsbNode.Device, id: number): Promise<string | undefined> {
+  return new Promise((resolve, reject) =>
+    device.getStringDescriptor(id, (err, value) => (err ? reject(err) : resolve(value)))
+  );
+}
 
 type Device = import('../common/device/types').Device;
 
@@ -47,8 +49,8 @@ function emitDetach(raw: UsbNode.Device): void {
   emitter.emit('detach', device);
 }
 
-usb.on('attach', emitAttach);
-usb.on('detach', emitDetach);
+nodeUsb.on('attach', emitAttach);
+nodeUsb.on('detach', emitDetach);
 
 /**
  * @param {UsbDevice} device
@@ -79,11 +81,11 @@ function safeClose(device: UsbNode.Device): boolean {
 }
 
 export function getAttachedDevices(): Device[] {
-  return usb.getDeviceList().map((d: UsbNode.Device) => createMinDevice(d, true));
+  return nodeUsb.getDeviceList().map((d: UsbNode.Device) => createMinDevice(d, true));
 }
 
 export async function getDeviceDetails(device: Device): Promise<Device> {
-  const raw = device.raw as PromisifiedDevice;
+  const raw = device.raw as UsbNode.Device;
   const desc = device.raw.deviceDescriptor;
 
   device.openable = device.connected && safeOpen(raw);
@@ -92,7 +94,7 @@ export async function getDeviceDetails(device: Device): Promise<Device> {
   }
 
   function getString(id: number): Promise<string | undefined> {
-    return id ? raw.getStringDescriptorAsync(id) : Promise.resolve(undefined);
+    return id ? getStringDescriptor(raw, id) : Promise.resolve(undefined);
   }
 
   try {

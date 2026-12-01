@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import os from 'os';
 import ChildProcess from 'child_process';
 import electron from 'electron';
+import * as remote from '@electron/remote';
 import _ from 'lodash';
 import { useConnectedKeyboards } from '../hooks';
 import {
@@ -144,8 +145,8 @@ export default function Flash() {
   const resetCombo = _.get(found, 'keyboard.info.resetCombo', '"Fn + Esc"');
 
   async function openDialog(title: string, filters: electron.FileFilter[], cb: (paths: string[]) => void) {
-    const window = electron.remote.getCurrentWindow();
-    const result = await electron.remote.dialog.showOpenDialog(window, { title, filters, properties: ['openFile'] });
+    const window = remote.getCurrentWindow();
+    const result = await remote.dialog.showOpenDialog(window, { title, filters, properties: ['openFile'] });
 
     if (!result.canceled) {
       cb(result.filePaths);

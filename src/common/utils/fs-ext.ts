@@ -21,7 +21,7 @@ export async function rmrf(dirpath: string): Promise<void> {
 
   for (let i = 0; i < files.length; i++) {
     const filepath = path.join(dirpath, files[i]);
-    const stat = await lstat(filepath);
+    const stat = (await lstat(filepath)) as import("fs").Stats;
     if (stat.isDirectory()) {
       await rmrf(filepath);
     } else {

@@ -11,11 +11,11 @@ const dlStore = localforage.createInstance({
 });
 
 function set<T>(store: LocalForage): (key: string, value: T) => Promise<T> {
-  return (key, value) => store.setItem(key, value);
+  return (key, value) => store.setItem(key, value) as Promise<T>;
 }
 
 function get<T>(store: LocalForage): (key: string) => Promise<T> {
-  return (key) => store.getItem(key);
+  return (key) => store.getItem(key) as Promise<T>;
 }
 
 function keys(store: LocalForage): () => Promise<string[]> {
